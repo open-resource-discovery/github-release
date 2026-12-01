@@ -3,10 +3,12 @@
   "extends": [
     "config:recommended",
     "docker:enableMajor",
-    ":pinAllExceptPeerDependencies"
+    ":pinAllExceptPeerDependencies",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
   ],
   "semanticCommits": "enabled",
-  "enabledManagers": ["npm", "dockerfile"],
+  "enabledManagers": ["npm", "dockerfile", "github-actions"],
   "branchPrefix": "deps/",
   "timezone": "Europe/Berlin",
   "schedule": ["every weekend"],
@@ -31,7 +33,7 @@
     {
       "groupName": "GitHub Actions",
       "matchManagers": ["npm"],
-      "matchPackagePatterns": ["^@actions/"]
+      "matchPackageNames": ["/^@actions//"]
     },
     {
       "groupName": "TypeScript Build Tools",
@@ -39,11 +41,19 @@
       "matchPackageNames": [
         "typescript",
         "ts-jest",
-        "@tsconfig/node22",
+        "@tsconfig/node26",
         "tsx",
         "@types/jest",
         "@types/node"
       ]
+    },
+    {
+      "description": "Keep the TypeScript API version compatible with Jest and ESLint.",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["package.json"],
+      "matchDepTypes": ["devDependencies"],
+      "matchDepNames": ["typescript"],
+      "allowedVersions": "<6.1"
     },
     {
       "groupName": "Linting Tools",
